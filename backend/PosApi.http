@@ -1,10 +1,10 @@
 @PosApi_HostAddress = http://localhost:5137
 
-GET {{PosApi_HostAddress}}/weatherforecast/
+GET {{PosApi_HostAddress}}/api/products
 Accept: application/json
 
 ###
-POST https://localhost:7123/api/sales
+POST https://localhost:7064/api/sales
 Content-Type: application/json
 
 {
