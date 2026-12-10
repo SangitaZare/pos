@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using PosApi.Data;
-using PosApi.Dtos;      // <-- this one is probably missing
+using PosApi.Dtos;
 using PosApi.Hubs;
 using PosApi.Models;
 using QRCoder;
