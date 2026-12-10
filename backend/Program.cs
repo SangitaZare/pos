@@ -23,6 +23,12 @@ builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
 
 var app = builder.Build();
+
+// Create or update the SQLite database (and seed the 3 sample products) so a fresh clone runs with no extra step.
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<PosDbContext>().Database.Migrate();
+}
 app.UseCors("Angular");
 
 // Configure the HTTP request pipeline.

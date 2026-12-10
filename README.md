@@ -1,5 +1,7 @@
 # POS: point-of-sale with a live SignalR dashboard
 
+[![CI](https://github.com/SangitaZare/pos/actions/workflows/ci.yml/badge.svg)](https://github.com/SangitaZare/pos/actions/workflows/ci.yml)
+
 A small point-of-sale system: a cashier screen with a product catalogue, cart and checkout, receipts with QR codes, and a store dashboard that updates in real time as sales are made. **ASP.NET Core (.NET 10) Web API + SignalR + Angular 21.**
 
 ![Live store dashboard](docs/screenshots/live-dashboard.png)
@@ -16,7 +18,7 @@ A small point-of-sale system: a cashier screen with a product catalogue, cart an
 - **Live dashboard over SignalR.** Revenue, sales count, items sold, average sale, a live sales tape, a low-stock panel and a payment split update as sales happen. A "Live" badge shows the connection state, with automatic reconnect.
 - **Real-time events.** The API broadcasts `SaleCreated`, `StockUpdated`, `ProductChanged` and `ProductDeleted` from its controllers; the hub itself is listen-only.
 - **Inventory endpoints.** Create, update and delete products, adjust stock (`PATCH /api/products/{id}/stock`, never below zero) and list low-stock items. A product with sales history cannot be deleted.
-- **EF Core migrations** with SQLite and 3 seeded products. Prices display in INR.
+- **EF Core migrations** with SQLite and 3 seeded products, applied automatically at startup. Prices display in INR.
 
 ## Stack
 
@@ -28,10 +30,8 @@ A small point-of-sale system: a cashier screen with a product catalogue, cart an
 ## Run it locally
 
 ```bash
-# 1. API: create the database first (the app does not apply migrations on startup)
+# 1. API: creates pos.db and seeds 3 products on first start (migrations run at startup)
 cd backend
-dotnet tool install --global dotnet-ef     # once, if you don't have it
-dotnet ef database update                  # creates pos.db with the 3 seeded products
 dotnet run --launch-profile https          # https://localhost:7064 (Swagger UI at /swagger)
 
 # 2. Frontend
@@ -50,6 +50,14 @@ frontend/   Angular app: pos (cashier), dashboard, receipt, api.service, realtim
 docs/       screenshots
 ```
 
+## Tests
+
+```bash
+cd frontend && npm test -- --watch=false
+```
+
+12 Vitest unit tests cover the cashier (cart totals, stock cap, checkout payload and errors, live stock and delete events), the receipt page and the app shell, using mocked API and SignalR services, so no backend is needed. CI builds the API and runs these tests plus the Angular build on every push and pull request. On Node 25 or newer, set `NODE_OPTIONS=--no-webstorage` first: Node's built-in `localStorage` clashes with the test environment.
+
 ## Known limitations
 
 This is a demo, not a production POS.
@@ -57,6 +65,4 @@ This is a demo, not a production POS.
 - **No authentication or authorization.** Anyone who can reach the API can create, edit or delete products and adjust stock.
 - **Stock is not concurrency-safe.** Checkout reads stock, checks it and decrements it with no concurrency token, so two simultaneous checkouts of the last unit could both succeed. I have not reproduced this.
 - **Product management is API-only.** There is no UI for adding, editing or restocking products (use Swagger).
-- **Tests are incomplete.** There are no backend tests, and 3 of the 4 frontend tests currently fail because they are leftover scaffold specs (for example, one expects the text "Hello, pos-app"). On Node 25 or newer, run the frontend tests with `NODE_OPTIONS=--no-webstorage`.
-- **Leftover template code.** The default `WeatherForecast` controller is still in the API project.
-- **No CI** yet.
+- **No backend tests.** The checkout rules are exercised by hand and through the UI, not by an automated suite.
